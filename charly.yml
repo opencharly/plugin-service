@@ -11,3 +11,35 @@
 discover:
     - path: candy
       recursive: true
+
+# ---------------------------------------------------------------------------
+# THE BED for the service verb.
+#
+# A `kind:local` TEMPLATE installs nothing and carries no plan; the deploy that
+# composes it is `disposable: true`, so `charly check run` may create and remove
+# it. The two steps run the verb in both directions — a service the host runs,
+# and a name no unit carries — so a verb that always answered "running" fails.
+# ---------------------------------------------------------------------------
+plugin-service-bed-base:
+    local:
+        description: |-
+            Minimal kind:local template for the service bed: installs nothing and
+            carries no plan; the checks live on the deploy that composes it.
+        candy: []
+check-plugin-service-verb:
+    local:
+        from: plugin-service-bed-base
+        host: local
+        disposable: true
+        lifecycle: test
+        plan:
+            - check: the service verb reports the host's running sshd as running
+              id: service-verb-dispatches
+              context: [runtime]
+              timeout: 120s
+              service: {service: sshd, running: true}
+            - check: the service verb reports a name no unit carries as not running
+              id: service-refuses-an-absent-unit
+              context: [runtime]
+              timeout: 120s
+              service: {service: charly-absent-probe, running: false}
