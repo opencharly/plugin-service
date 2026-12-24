@@ -1,57 +1,50 @@
 # plugin-service
 
-Service state provisioning for OpenCharly — the `service:` typed-step verb.
-
-`service:` probes and provisions a service across init systems. It is a
-host-coupled verb on the SDK kit contract (`CheckVerbProvider` + `ProvisionActor`
-+ `StepProvider`), so it is **compiled-in only**.
-
-- **CHECK** — probe running/enabled via `supervisorctl`/`systemctl` through the
-  live check engine.
-- **ACT** (runtime) — render the enable shell.
-- **ACT** (build/deploy) — lower into a `ServicePackagedStep` (the host
-  materializes the kit descriptor, keeping the load-bearing `Reverse()` in
-  package main).
-
-`service:` is deliberately init-agnostic: it renders to supervisord, systemd or
-OpenRC alike. A unit file with no cross-init analogue (a `.socket`, `.target`,
-`.slice`, or a drop-in) is what the sibling `unit:` verb exists for.
+The `service` check verb: whether a service runs where the check runs, whether it starts by itself, and whether
+any service failed.
 
 ## What it provides
 
-| Capability | Surface |
+- `verb:service` — takes the `name` of a service, and `present`, which is `true` unless the check writes `false`.
+  The check passes when the service runs and everything else it names holds, or, with `present: false`, when it
+  is stopped, has failed, or does not exist.
+
+| Field | What it says |
 |---|---|
-| `verb:service` | the `service:` typed step — probe a service (`service:`, `running:`/`enabled:`) and render its enablement |
+| `enabled` | whether the service starts by itself |
+| `scope` | `system`, the default, or `user` for a service of the account the check runs as |
+| `none_failed` | with `true`, that no service of that scope failed; the check names each one that did |
+| `ignore` | services that `none_failed` does not count |
 
-## How to use it
+A service that is starting or stopping is neither present nor absent. A check of it fails either way, so give it
+a `retry` when the service needs a moment.
 
-Compose the plugin candy in a box or check bed's `candy:` list:
+The verb asks systemd, or supervisord where systemd does not run, as in most containers. supervisord has one
+manager for all its services, so `scope` changes nothing there. When neither answers, the check ends with an
+error; that never counts as a stopped service.
+
+## Use it
+
+The verb is built into charly, so a check in a candy or a deployment names only the service:
 
 ```yaml
-- '@github.com/opencharly/plugin-service/candy/plugin-service:<tag>'
+- check: the web server runs, and starts by itself
+  service: {name: nginx, enabled: true}
+  retry: {until: 30s}
+
+- check: nothing on this machine failed
+  service: {name: sshd, none_failed: true, ignore: [cups]}
+
+- check: the installer's service is gone
+  service: {name: first-boot, present: false, enabled: false}
 ```
 
-Then author the verb in a plan:
+Full reference: https://opencharly.ai/reference/plugin/github-com-opencharly-plugin-service/plugin-service/
 
-```yaml
-- check: supervisord is running
-  id: service-supervisord
-  service: {service: supervisord, running: true}
-  context: [runtime]
-```
+## OpenCharly
 
-## Layout
+**The hive coding tool for you and your agents.**
 
-- `candy/plugin-service/` — the plugin module: `plugin.go` (the `verb` +
-  `NewCheckVerb()`/`NewMeta()`), `failed_units.go`, `schema/service.cue`,
-  `params/cue_types_gen.go`, `cmd/serve/main.go`.
-- `charly.yml` — the root project manifest (`discover: candy`).
-- `.github/workflows/tag-on-merge.yml` — the CalVer tag at every merge commit.
-
-## Related
-
-- Owning skill: `/charly-core:service` — the service lifecycle surface. This
-  candy carries no `skill:` entity of its own; the gap is tracked in
-  [opencharly/opencharly#291](https://github.com/opencharly/opencharly/issues/291).
-- `/charly-internals:plugin` — the plugin/provider model.
-- [`opencharly/charly`](https://github.com/opencharly/charly) — the charly CLI.
+- Documentation: https://opencharly.ai
+- Development happens in the [opencharly/opencharly](https://github.com/opencharly/opencharly) umbrella: its README is the development setup, its `AGENTS.md` is the rulebook.
+- Issues: file them in this repository, through the org issue form.
