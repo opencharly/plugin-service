@@ -20,7 +20,8 @@ A service that is starting or stopping is neither present nor absent. A check of
 a `retry` when the service needs a moment.
 
 The verb asks systemd, or supervisord where systemd does not run, as in most containers. supervisord has one
-manager for all its services, so `scope` changes nothing there. When neither answers, the check ends with an
+manager for all its services, so `scope` changes nothing there. There `enabled` asks whether the program starts
+by itself: `supervisorctl avail` lists it as `auto`, where `manual` means it does not. When neither answers, the check ends with an
 error; that never counts as a stopped service.
 
 ## Use it

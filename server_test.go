@@ -109,6 +109,8 @@ is-system-running) echo degraded; exit 1;;
 "--user show "*mine.service) printf "Names=mine.service\nLoadState=loaded\nActiveState=${XDG_RUNTIME_DIR:+active}\nUnitFileState=enabled\n";;
 "--system show "*getty@tty1.service) printf 'Names=autovt@tty1.service getty@tty1.service\nLoadState=loaded\nActiveState=failed\nUnitFileState=enabled\n';;
 "--system show "*'\'*) printf '%s\n' 'Names="a\\x2db.service"' LoadState=loaded ActiveState=active;;
+"--system show "*absent.service) printf 'Names=absent.service\nLoadState=not-found\nActiveState=inactive\n';;
+
 "--system show "*'*'*) printf 'Names=other.service\nLoadState=loaded\nActiveState=active\nUnitFileState=enabled\n';;
 *" show "*) printf 'LoadState=not-found\nActiveState=inactive\nUnitFileState=\n';;
 "--system list-units --failed "*) printf 'broken.service loaded failed failed A broken one\ngetty@tty1.service loaded failed failed Getty\n';;
@@ -124,6 +126,7 @@ esac`, "supervisorctl": "echo web FATAL"})
 		{"slow", check{"present": false}, "slow is activating"},
 		{"broken", check{}, "broken is failed"},
 		{"broken", check{"present": false, "enabled": false}, ""},
+		{"absent", check{}, "absent is not known to systemd"}, // a not-found unit that names itself
 		{"nosuch", check{}, "nosuch is not known to systemd"},
 		{"nosuch", check{"present": false, "enabled": false}, ""},
 		{"nosuch", check{"present": false, "enabled": true}, "it starts by itself: false"},
@@ -223,5 +226,17 @@ func TestAnEmptyLineNamesNoService(t *testing.T) {
 	is, err = supervisord("web", "web RUNNING\n", "\n", "\n")
 	if err != nil || is.enabled || len(is.failed) != 0 {
 		t.Errorf("supervisord: %+v, %v", is, err)
+	}
+}
+
+// Output the verb does not understand is an error, never a state.
+func TestOutputThatIsNotUnderstoodIsAnError(t *testing.T) {
+	for _, output := range []string{"", "systemd\n", "systemd\nX=1\n--\n", "supervisord\nweb RUNNING\n", "other\n--\n--\n"} {
+		if _, err := read("web", output); err == nil {
+			t.Errorf("%q is read", output)
+		}
+	}
+	if _, err := systemd("web", "Names=web.service\n", ""); err == nil {
+		t.Errorf("no ActiveState is read")
 	}
 }
