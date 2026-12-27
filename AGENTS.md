@@ -13,7 +13,7 @@
 
 ## The init system's answer is read, never its exit status alone
 
-*Enforces: C3 (D-ROLE-5, D-VENUE-5).* **When:** you change how the verb looks at a service. **Do:** let
+*Enforces: C3 (D-LAW-5).* **When:** you change how the verb looks at a service. **Do:** let
 `systemctl is-system-running` say whether systemd runs the place, and read the state of a service from the text.
 `supervisorctl status` ends with 4 both for an unknown program and for a supervisord it cannot reach, and
 `systemctl is-active` fails both for a stopped service and without systemd. **Done when:**
