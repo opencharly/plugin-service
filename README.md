@@ -7,7 +7,7 @@ any service failed.
 
 - `verb:service` — takes the `name` of a service, and `present`, which is `true` unless the check writes `false`.
   The check passes when the service runs and everything else it names holds, or, with `present: false`, when it
-  is stopped, has failed, or does not exist.
+  is stopped, has failed, or does not exist and everything else it names holds.
 
 | Field | What it says |
 |---|---|
