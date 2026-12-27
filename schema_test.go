@@ -13,6 +13,8 @@ func TestTheSchemaTakesANameAndWhatTheServiceDoes(t *testing.T) {
 		`{"name":"sshd","scope":"user"}`:                                              true,
 		`{"name":"sshd","scope":"system","none_failed":true,"ignore":["getty@tty1"]}`: true,
 		`{"name":"sshd","scope":"global"}`:                                            false,
+		`{"name":"sshd","ignore":["getty@tty1"]}`:                                     false,
+		`{"name":"sshd","none_failed":false,"ignore":["getty@tty1"]}`:                 false,
 		`{"name":"sshd","enabled":"yes"}`:                                             false,
 		`{"name":"sshd","none_failed":true,"ignore":"getty.*"}`:                       false,
 		`{"name":"getty@tty1"}`:                                                       true,

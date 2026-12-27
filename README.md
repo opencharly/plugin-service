@@ -14,7 +14,7 @@ any service failed.
 | `enabled` | whether the service starts by itself |
 | `scope` | `system`, the default, or `user` for a service of the account the check runs as |
 | `none_failed` | with `true`, that no service of that scope failed; the check names each one that did |
-| `ignore` | services that `none_failed` does not count |
+| `ignore` | services that `none_failed` does not count; only with `none_failed: true` |
 
 A service that is starting or stopping is neither present nor absent. A check of it fails either way, so give it
 a `retry` when the service needs a moment.

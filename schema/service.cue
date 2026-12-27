@@ -9,12 +9,15 @@ import "github.com/opencharly/spec/schema"
 
 // #ServiceCheck — what a check writes under `service`: the service, whether it runs, whether it starts by
 // itself, and whose service it is. With `none_failed` no other service may have failed either, apart from
-// those in `ignore`.
+// those in `ignore`; `ignore` exists only then, so closedness refuses it without `none_failed: true`
+// (D-PAT-4).
 #ServiceCheck: {
 	name!: schema.#Text
 	schema.#PresenceFields...
 	enabled?:     bool @go(,optional=nillable) // absent: either will do
 	scope?:       *"system" | schema.#ScopeWord
-	none_failed?: bool
-	ignore?:      schema.#TextSet
+	none_failed: *false | bool
+	if none_failed == true {
+		ignore?: schema.#TextSet
+	}
 }

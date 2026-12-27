@@ -105,6 +105,8 @@ is-system-running) echo degraded; exit 1;;
 "--system show "*web.service) printf 'Names=web.service\nLoadState=loaded\nActiveState=active\nUnitFileState=enabled\n';;
 "--system show "*reload.service) printf 'Names=reload.service\nLoadState=loaded\nActiveState=reloading\nUnitFileState=static\n';;
 "--system show "*slow.service) printf 'Names=slow.service\nLoadState=loaded\nActiveState=activating\nUnitFileState=disabled\n';;
+"--system show "*refresh.service) printf 'Names=refresh.service\nLoadState=loaded\nActiveState=refreshing\nUnitFileState=enabled\n';;
+"--system show "*off.service) printf 'Names=off.service\nLoadState=loaded\nActiveState=inactive\nUnitFileState=disabled\n';;
 "--system show "*broken.service) printf 'Names=broken.service\nLoadState=loaded\nActiveState=failed\nUnitFileState=masked\n';;
 "--user show "*mine.service) printf "Names=mine.service\nLoadState=loaded\nActiveState=${XDG_RUNTIME_DIR:+active}\nUnitFileState=enabled\n";;
 "--system show "*getty@tty1.service) printf 'Names=autovt@tty1.service getty@tty1.service\nLoadState=loaded\nActiveState=failed\nUnitFileState=enabled\n';;
@@ -122,6 +124,8 @@ esac`, "supervisorctl": "echo web FATAL"})
 		{"web", check{"scope": "user"}, "web is not known to systemd"},
 		{"mine", check{"scope": "user", "none_failed": true}, ""},
 		{"reload", check{"enabled": true}, ""},
+		{"refresh", check{"enabled": true}, ""},                // refreshing is active
+		{"off", check{"present": false, "enabled": false}, ""}, // disabled starts by itself: false
 		{"slow", check{}, "slow is activating"},
 		{"slow", check{"present": false}, "slow is activating"},
 		{"broken", check{}, "broken is failed"},
@@ -176,6 +180,8 @@ func TestThePluginAnswersAnErrorWhenNothingWasSeen(t *testing.T) {
 		"no manager":     {"systemctl": `[ "$1" = is-system-running ] && echo running || { echo no bus >&2; exit 1; }`},
 		"no list":        {"systemctl": `case "$*" in is-*) echo running;; *show*) echo Names=web.service; echo ActiveState=inactive;; *) exit 1;; esac`},
 		"no state":       {"systemctl": `case "$*" in is-*) echo running;; esac`},
+		"foreign status": {"systemctl": offline, "supervisorctl": `case "$1 $2" in "status web") echo "something STOPPED"; exit 0;; *) exit 0;; esac`},
+		"short status":   {"systemctl": offline, "supervisorctl": `case "$1 $2" in "status web") echo "web"; exit 0;; *) exit 0;; esac`},
 	} {
 		t.Run(why, func(t *testing.T) {
 			programs(t, scripts)

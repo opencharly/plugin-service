@@ -8,7 +8,8 @@ import (
 
 // #ServiceCheck — what a check writes under `service`: the service, whether it runs, whether it starts by
 // itself, and whose service it is. With `none_failed` no other service may have failed either, apart from
-// those in `ignore`.
+// those in `ignore`; `ignore` exists only then, so closedness refuses it without `none_failed: true`
+// (D-PAT-4).
 type ServiceCheck struct {
 	Present bool `yaml:"present,omitempty" json:"present"`
 
@@ -18,7 +19,5 @@ type ServiceCheck struct {
 
 	Scope spec.ScopeWord `yaml:"scope,omitempty" json:"scope,omitempty"`
 
-	None_failed bool `yaml:"none_failed,omitempty" json:"none_failed,omitempty"`
-
-	Ignore spec.TextSet `yaml:"ignore,omitempty" json:"ignore,omitempty"`
+	None_failed bool `yaml:"none_failed,omitempty" json:"none_failed"`
 }

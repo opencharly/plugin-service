@@ -47,10 +47,15 @@ esac`
 	separator = "--\n"
 )
 
-func observe(ctx context.Context, check *sdk.VerbCheck, in params.ServiceCheck) (spec.CheckOutput, error) {
-	if len(in.Ignore) > 0 && !in.None_failed {
-		return spec.CheckOutput{}, callerror.Errorf("invalid", "ignore names services that may have failed: write none_failed: true with it")
-	}
+// input is #ServiceCheck. The generated ServiceCheck omits `ignore`, which the schema declares only when
+// `none_failed` is true (S7), so the one field is named here beside the generated type; the schema still
+// refuses `ignore` without `none_failed: true`.
+type input struct {
+	params.ServiceCheck
+	Ignore spec.TextSet `json:"ignore"`
+}
+
+func observe(ctx context.Context, check *sdk.VerbCheck, in input) (spec.CheckOutput, error) {
 	stdout, stderr, exit, err := check.Run(ctx, fmt.Sprintf("name=%s; scope=%s; %s", shellquote.ShellQuote(string(in.Name)), shellquote.ShellQuote(string(in.Scope)), probe))
 	if err != nil {
 		return spec.CheckOutput{}, err
