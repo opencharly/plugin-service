@@ -174,7 +174,7 @@ func TestThePluginAnswersAnErrorWhenNothingWasSeen(t *testing.T) {
 		t.Errorf("ignore alone: %q, error %q", said, failed)
 	}
 	closed := plugintest.Start(t, "./cmd/serve", plugintest.NewVenue("venue shell does not serve exec"))
-	if said, _, failed := ask(t, closed, "web", absent); !strings.HasPrefix(failed, "denied: ") {
+	if said, _, failed := ask(t, closed, "web", absent); !strings.HasPrefix(failed, "invalid: ") {
 		t.Errorf("without exec: %q, error %q", said, failed)
 	}
 	if seen, failed := plugintest.Check(t.Context(), t, closed, "port", check{"name": "web"}, nil); !strings.HasPrefix(failed, "invalid: ") {
