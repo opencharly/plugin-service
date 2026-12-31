@@ -9,7 +9,7 @@ import (
 // #ServiceCheck — what a check writes under `service`: the service, whether it runs, whether it starts by
 // itself, and whose service it is. With `none_failed` no other service may have failed either, apart from
 // those in `ignore`; `ignore` exists only then, so closedness refuses it without `none_failed: true`
-// (D-PAT-4).
+// (D-SERVICE-2).
 type ServiceCheck struct {
 	Present bool `yaml:"present,omitempty" json:"present"`
 

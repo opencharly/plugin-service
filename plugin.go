@@ -1,9 +1,8 @@
 // Package service is the `service` check verb: it observes whether a service runs where the check runs, whether
-// it starts by itself, and whether any service failed (D-VERB-6).
+// it starts by itself, and whether any service failed (D-SERVICE-1).
 //
 // One server serves it in both places a plugin runs: core calls NewServer in its own process for
-// the copy its binary carries, and cmd/serve starts the same server as a process of its own
-// (D-CORE-4, D-PROTO-3).
+// the copy its binary carries, and cmd/serve starts the same server as a process of its own.
 package service
 
 import (
